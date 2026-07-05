@@ -244,8 +244,15 @@
   const overlayRestartBtn = document.getElementById('overlayRestart');
   const muteBtn = document.getElementById('muteBtn');
 
+  function safeGetItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSetItem(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* storage unavailable (e.g. file:// origin) */ }
+  }
+
   let grid, score, best, won, gameOver;
-  let muted = localStorage.getItem('game2048-muted') === '1';
+  let muted = safeGetItem('game2048-muted') === '1';
   muteBtn.textContent = muted ? '🔇' : '🔊';
 
   let audioCtx = null;
@@ -312,10 +319,10 @@
   };
 
   function loadBest() {
-    return parseInt(localStorage.getItem('game2048-best') || '0', 10);
+    return parseInt(safeGetItem('game2048-best') || '0', 10);
   }
   function saveBest(v) {
-    localStorage.setItem('game2048-best', String(v));
+    safeSetItem('game2048-best', String(v));
   }
 
   function emptyGrid() {
@@ -549,7 +556,7 @@
   muteBtn.addEventListener('click', () => {
     ensureAudio();
     muted = !muted;
-    localStorage.setItem('game2048-muted', muted ? '1' : '0');
+    safeSetItem('game2048-muted', muted ? '1' : '0');
     muteBtn.textContent = muted ? '🔇' : '🔊';
   });
 
